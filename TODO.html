@@ -1,0 +1,184 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "hbp://www.w3.org/TR/html4/loose.dtd">
+<html><head>
+<meta http-equiv="content-type" content="text/html; charset=UTF-8">
+<style type="text/css"><!--
+body { text-align: justify; }
+--></style>
+<title>Parametryzacja rozmaitości jednowymiarowych</title>
+</head>
+<body style="font-size:23px">
+
+<div align="center"><h2>Metoda parametryzacji</h2>
+<br>
+Język programowania: Python 2.7
+<br>
+<small>Autor: Daniel Wilczak</small>
+</div>
+<hr>
+<p>
+Zadanie polega na obliczeniu współczynników Taylora krzywej <b>J:ℝ→ℝ<sup>n</sup></b> parametryzującej jednowymiarową rozmaitość niezmienniczą odwzorowania  <b>f:ℝ<sup>n</sup>→ℝ<sup>n</sup></b> w pewnym punkcie stałym <b>p</b>. 
+</p>
+
+<hr>
+<h3>Założenia funkcjonalne:</h3>
+<ol>
+  <li><b>f:ℝ<sup>n</sup>→ℝ<sup>n</sup></b> będzie zawsze funkcją&nbsp;wymierną wielu zmiennych</li>
+  <li>o wymiarze będziemy zakładać <b>n≥2</b></li>
+  <li>punkt stały <b>p=(p<sub>1</sub>,...,p<sub>n</sub>)</b> odwzorowania <b>f</b> będzie znany i podany na wejście algorytmu</li>
+  <li>będziemy zakładać, że <b>najmniejsza na moduł</b> wartość własna różniczki <b>Df(p)</b>
+ jest jednoznacznie wyznaczona (jest to pojedyncza wartość własna oraz 
+nie ma innej o takim samym module) i będziemy 
+ją&nbsp;oznaczać&nbsp;przez <b>λ</b></li>
+  <li>będziemy zakładać, że <b>λ</b> jest rzeczywiste, <b>|λ|≠1</b> oraz <b>λ≠0</b>.</li>
+  <li>będziemy zakładać brak rezonansów, czyli <b>λ<sup>k</sup></b> nie jest wartością własną <b>Df(p)</b> dla <b>k≥2</b></li>
+  <li>wektor własny odpowiadający wartości własnej <b>λ</b> będziemy oznaczać przez <b>u=(u<sub>1</sub>,...,u<sub>n</sub>)</b> i jest on jednoznacznie wyznaczony, jeśli założymy, że <b>∥u∥=1</b> w normie euklidesowej oraz pierwsza niezerowa współrzędna <b>u</b> jest dodatnia. </li>
+  <li>należy obliczyć&nbsp;współczynniki Taylora w zerze krzywej parametrycznej <b>J:ℝ→ℝ<sup>n</sup></b> do stopnia <b>N</b></li>
+  <li>stopień rozwinięcia <b>N≥2</b> będzie podany na wejście algorytmu</li>
+  <li>o funkcji <b>J</b> zakładamy, że w otoczeniu zera spełnia równanie funkcyjne
+    <pre>    <tt>(*)</tt>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>f( J(t) ) = J( λt )</b>
+    </pre>
+    Rozwiązań <tt>(*)</tt> może być nieskończenie wiele - na przykład funkcja stała <b>J(t)=p</b> spełnia to równanie. Dlatego narzucamy dodatkowy warunek: <b>DJ(0)=u</b>. Przy tym ograniczeniu oraz przy założeniu, że nie ma rezonansów współczynniki Taylora funkcji <b>J</b> w zerze są&nbsp;jednoznacznie wyznaczone.
+  </li>
+</ol>
+<hr>
+
+<h3>Wielomiany jako przestrzeń wektorowa.</h3>
+Zbiór wielomianów <b>n</b> zmiennych stopnia <b>d</b> jest przestrzenią wektorową wymiaru <tt>(n+1)(n+2)...(n+d)/d!</tt>. Bazą tej przestrzeni są jednomiany, które można uporządkować według rosnących stopni i w odwrotnym porządku leksykograficznym.
+<br>
+<p>
+<b>Przykład:</b> zbiór wielomianów <b>n</b> zmiennych stopnia <b>2</b> jest przestrzenią wektorową wymiaru <tt>(n+2)(n+1)/2</tt>. 
+Ustalamy bazę tej przestrzeni wektorowej (kolejność ma znaczenie, dla zwiększenia czytelności podzieliłem na wiersze)</p>
+<pre>  1
+  x<sub>1</sub>, x<sub>2</sub>, ..., x<sub>n</sub>, 
+  x<sub>1</sub>x<sub>1</sub>, x<sub>1</sub>x<sub>2</sub>, x<sub>1</sub>x<sub>3</sub>, ..., x<sub>1</sub>x<sub>n</sub>
+        x<sub>2</sub>x<sub>2</sub>, x<sub>2</sub>x<sub>3</sub>, ..., x<sub>2</sub>x<sub>n</sub>
+              ..............
+                        x<sub>n</sub>x<sub>n</sub>
+
+</pre>
+<br>
+<b>Przykład:</b> dla <tt>n=3,d=3</tt> baza składa się z <tt>(n+3)(n+2)(n+1)/3!=20</tt> jednomianów i są to (używam zmiennych <tt>(x,y,z)</tt> zamiast <tt>(x<sub>1</sub>,x<sub>2</sub>,x<sub>3</sub>)</tt>)
+<pre>1, 
+x, y, z, 
+x<sup>2</sup>, xy, xz, y<sup>2</sup>, yz, z<sup>2</sup>, 
+x<sup>3</sup>, x<sup>2</sup>y, x<sup>2</sup>z, xy<sup>2</sup>, xyz, xz<sup>2</sup>, y<sup>3</sup>, y<sup>2</sup>z, yz<sup>2</sup>, z<sup>3</sup></pre>
+Powyższą&nbsp;bazę podzieliłem na wiersze, aby łatwiej było widać, że 
+<ul>
+<li>jednomiany bazowe są najpierw uporządkowane według rosnących stopni 0, 1, 2, 3, ...</li>
+<li>jednomiany tego samego stopnia są podawane w odwrotnym porządku 
+leksykograficznym wielowskaźników określających wykładniki w 
+jednomianie. W powyższym przykładzie współczynniki stopnia 3 są podawane
+ dla wielowskaźników (potęgi przy x, y, z)
+<pre> (3,0,0),(2,1,0),(2,0,1),(1,2,0),(1,1,1),(1,0,2),(0,3,0),(0,2,1),(0,1,2),(0,0,3)</pre>
+<i>Np. wielowskaźnik (1,0,2) odpowiada <tt>x<sup>1</sup>y<sup>0</sup>z<sup>2</sup></tt></i>
+</li>
+</ul>
+
+<hr>
+<h3>Format i opis danych wejściowych</h3>
+Wejście będzie mieć następujący format
+<pre>  N 
+  p<sub>1</sub> p<sub>2</sub> ... p<sub>n</sub>
+  L<sub>11</sub> L<sub>12</sub> ... L<sub>1k<sub>1</sub></sub>
+  M<sub>11</sub> M<sub>12</sub> ... M<sub>1s<sub>1</sub></sub>
+  ...
+  L<sub>n1</sub> L<sub>n2</sub> ... L<sub>nk<sub>n</sub></sub>
+  M<sub>n1</sub> M<sub>n2</sub> ... M<sub>ns<sub>n</sub></sub>
+</pre>
+Liczby w wierszach mogą oddzielone dowolnym białym znakiem (np. spacja, tabulator).
+Ich znaczenie to:
+<ul>
+<li><b>N</b> - stopień wielomianu Taylora dla <b>J</b>, jak w opisie wymagań funkcjonalnych</li>
+<li><b>p<sub>i</sub>, i=1,...,n</b> - kolejne współrzędne punktu stałego <b>p</b>, jak w opisie wymagań funkcjonalnych.<br> 
+Wymiar przestrzeni fazowej <b>n</b> jest równy liczbie odczytanych współrzędnych punktu <b>p</b>.</li>
+
+<li><b>L<sub>ik</sub>, M<sub>is</sub></b>, <b>i=1,...,n, k=1,...,k<sub>i</sub>, s=1,...,s<sub>i</sub></b> - współczynniki pewnych wielomianów <b>L<sub>i</sub>, M<sub>i</sub></b> w bazie jednomianów - jak opisano wyżej.<br> Stopień tych wielomianów należy obliczyć na podstawie wymiaru <b>n</b> i liczby współczynników <b>k<sub>i</sub>, s<sub>i</sub></b>.</li>
+</ul>
+<p>Założyliśmy, że <b>f:ℝ<sup>n</sup>→ℝ<sup>n</sup></b> jest funkcją wymierną wielu zmiennych. Jej <b>i</b>-ta składowa jest to 
+</p><pre>  f<sub>i</sub>(x<sub>1</sub>,...,x<sub>n</sub>) = L<sub>i</sub>(x<sub>1</sub>,...,x<sub>n</sub>)/M<sub>i</sub>(x<sub>1</sub>,...,x<sub>n</sub>)
+</pre>
+<i>Uwaga:</i> wielomiany z licznika <b>L<sub>i</sub></b> i mianownika <b>M<sub>i</sub></b> mogą być różnych stopni.
+ 
+<hr>
+<b>Przykład:</b> Dla danych wejściowych
+<pre>8 
+0.0 0.5 
+0.0 1.0 1.0 1.0 -5.0 -2.0
+1.0 1.0 -4.0
+1.0 2.0 -1.0 1.0 -4.0 8.0
+1.0 -2.0 8.0
+</pre>
+<b>N=8</b>, punkt stały to <b>p=(0,1/2)</b>, wymiar to <b>n=2</b>, a funkcja wymierna to 
+<pre>  f(x,y) = ( (0 + x + y + x<sup>2</sup> - 5xy - 2y<sup>2</sup>)/(1 + x - 4y), (1 + 2x - y + x<sup>2</sup> - 4xy + 8y<sup>2</sup>)/(1 - 2x + 8y) )
+</pre>
+
+<hr>
+<b>Przykład:</b> Dla danych wejściowych
+<pre>8 
+0 0 0
+0 1 2 -1 2 2 -2 -1 1 1 1 -1 -3 2 -1 1 -1 4 6 1
+1 1 2 1 2 2 3 3 2 4
+0 1 1 2 1 3 2 -2 -4 1
+1 1 2 -1 2 2 -2 -1 1 3
+0 1 2 3 2 2 3 3 2 4 
+1 1 1 2 1 3 -4 -2 -4 -1
+</pre>
+punkt stały to <b>p=(0,0,0)</b>, wymiar to <b>n=3</b>, a funkcja wymierna to 
+<pre>f(x,y,z) = 
+(
+  (x+2y-z+2x^2+2xy-2xz-y^2+yz+z^2+x^3-x^2y-3x^2z+2xy^2-xyz+xz^2-y^3+4y^2z+6yz^2+z^3)/(1+x+2y+z+2x^2+2xy+3xz+3y^2+2yz+4z^2),
+  (x+y+2z+x^2+3xy+2xz-2y^2-4yz+z^2)/(1+x+2y-z+2x^2+2xy-2xz-y^2+yz+3z^2),
+  (x+2y+3z+2x^2+2xy+3xz+3y^2+2yz+4z^2)/(1+x+y+2z+x^2+3xy-4xz-2y^2-4yz-z^2)
+)
+</pre>
+
+<hr>
+<h3>Format i opis danych wyjściowych.</h3>
+<p>
+Należy obliczyć (zgodnie z opisem podanym na początku treści zadania w założeniach funkcjonalnych)
+</p><ul>
+<li>najmniejszą&nbsp;na moduł wartość własną&nbsp;<b>λ</b> różniczki <b>Df(p)</b> oraz odpowiadający jej wektor własny <b>u</b></li>
+<li>współczynniki Taylora do stopnia <b>N</b> włącznie parametryzacji <b>J</b> jednowymiarowej rozmaitości niezmienniczej związanej <b>λ</b></li>
+</ul>
+<p>
+Obliczone współczynniki parametryzacji należy wypisywać z dokładnością 
+do 17 cyfr znaczących. Wyjście powinno się składać z liczb rozdzielonych
+ spacjami
+</p><pre>J<sub>10</sub> J<sub>11</sub> J<sub>12</sub> ... J<sub>1N</sub>
+J<sub>20</sub> J<sub>21</sub> J<sub>22</sub> ... J<sub>2N</sub>
+...................
+J<sub>n0</sub> J<sub>n1</sub> J<sub>n2</sub> ... J<sub>nN</sub>
+</pre>
+gdzie <b>J<sub>ij</sub></b> jest <b>j</b>-tym współczynnikiem Taylora <b>i</b>-tej składowej <b>J</b>. Na przykład, dla <b>n=2</b> i <b>N=5</b> wyjście
+<pre>1.00000000000000000 2.00000000000000000 3.00000000000000000 4.00000000000000000 5.00000000000000000 6.00000000000000000
+0.00000000000000000 2.00000000000000000 1.00000000000000000 2.00000000000000000 3.00000000000000000 0.00000000000000000
+</pre>
+odpowiada obliczonej parametryzacji
+<pre>J(t) = (1 + 2t + 3t<sup>2</sup> + 4t<sup>3</sup> + 5t<sup>4</sup> + 6t<sup>5</sup>, 0 + 2t + 1t<sup>2</sup> + 2t<sup>3</sup> + 3t<sup>4</sup> + 0t<sup>5</sup>)
+</pre>
+
+<hr>
+<h3>Sposób przesyłania rozwiązania</h3>
+Do systemu BaCa należy przesłać jeden plik zawierający kod źródłowy rozwiązania (podkreślam, że na BaCy jest <b>Python2.7</b>).
+
+<hr>
+<h3>Dokładność obliczeń</h3>
+Wyniki generowane przez Państwa programy powinny być zgodne z wzorcowym 
+rozwiązaniem. Dopuszczalne odchylenia będą ustawione w następujący 
+sposób:
+<ul>
+  <li>tolerancja absolutna: <b>10<sup>-12</sup></b></li>
+  <li>tolerancja relatywna: <b>10<sup>-10</sup></b></li>
+</ul>
+Oczywiście wynik policzony z błędem mniejszym niż maksymalny dopuszczalny będzie również zaakceptowany.
+
+<hr>
+<h3>Testy jawne.</h3>
+<ul>
+<li>Odwzorowanie Henona: <a href="https://baca.ii.uj.edu.pl/dud2024/problems/1/henon.in">wejscie</a>, <a href="https://baca.ii.uj.edu.pl/dud2024/problems/1/henon.out">wyjscie</a></li>
+<li>Funkcja wymierna: <a href="https://baca.ii.uj.edu.pl/dud2024/problems/1/wymierna.in">wejscie</a>, <a href="https://baca.ii.uj.edu.pl/dud2024/problems/1/wymierna.out">wyjscie</a></li>
+<li>Funkcja wymierna 3D: <a href="https://baca.ii.uj.edu.pl/dud2024/problems/1/wymierna3d.in">wejscie</a>, <a href="https://baca.ii.uj.edu.pl/dud2024/problems/1/wymierna3d.out">wyjscie</a></li>
+</ul>
+
+
+</body></html>
